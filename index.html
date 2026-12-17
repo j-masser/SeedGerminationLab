@@ -99,7 +99,8 @@ footer{border-top:1px solid var(--line);color:var(--soft);font-size:14px}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .stats .o{color:#0c1a0f}}
 .stats strong{display:block;font-size:clamp(40px,6vw,60px);line-height:1;margin:4px 0}
 .pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:16px}
-.pair label{padding:16px;border-radius:12px}
+.pair .box{padding:16px;border-radius:12px;display:grid;gap:12px}
+.pair .box b{font-size:18px}
 .pair .l{background:var(--sun);color:var(--sunInk)}
 .pair .d{background:var(--night);color:var(--nightInk)}
 .pair input{border-color:transparent}
@@ -146,8 +147,8 @@ footer{border-top:1px solid var(--line);color:var(--soft);font-size:14px}
   </div>
   <div class="lede"><div class="in">
     <div>
-      <h1>Does light change how many seeds germinate?</h1>
-      <p class="q">Enter how many seeds germinated in your Light and Dark dishes. Every period's results are pooled below.</p>
+      <h1>Does light change the percent of seeds that germinate?</h1>
+      <p class="q">Enter how many seeds you planted and how many germinated in your Light and Dark dishes. Every period's results are pooled below.</p>
     </div>
     <div class="row"><a class="btn" href="#enter">Enter your data</a><a class="btn ghost" href="#stats">See class results</a></div>
   </div></div>
@@ -159,8 +160,14 @@ footer{border-top:1px solid var(--line);color:var(--soft);font-size:14px}
     <form id="f" novalidate>
       <label class="wide">Period number<select id="period"><option value="">Select period</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select></label>
       <div class="pair wide">
-        <label class="l">Light: seeds germinated<input id="light" type="number" inputmode="numeric" min="0" max="1000" step="1"></label>
-        <label class="d">Dark: seeds germinated<input id="dark" type="number" inputmode="numeric" min="0" max="1000" step="1"></label>
+        <div class="box l"><b>Light</b>
+          <label>Seeds planted<input id="lp" type="number" inputmode="numeric" min="1" max="1000" step="1"></label>
+          <label>Seeds germinated<input id="lg" type="number" inputmode="numeric" min="0" max="1000" step="1"></label>
+        </div>
+        <div class="box d"><b>Dark</b>
+          <label>Seeds planted<input id="dp" type="number" inputmode="numeric" min="1" max="1000" step="1"></label>
+          <label>Seeds germinated<input id="dg" type="number" inputmode="numeric" min="0" max="1000" step="1"></label>
+        </div>
       </div>
       <div class="row wide"><button type="submit" id="submit">Submit data</button><span class="msg" id="fmsg" role="status"></span></div>
     </form>
@@ -174,7 +181,7 @@ footer{border-top:1px solid var(--line);color:var(--soft);font-size:14px}
   </div>
   <div class="stats" id="big"></div>
   <div class="scroll" style="margin-top:24px"><table class="stack" id="ptbl">
-    <thead><tr><th>Period</th><th class="n">Light avg</th><th class="n">Light total</th><th class="n">Dark avg</th><th class="n">Dark total</th></tr></thead>
+    <thead><tr><th>Period</th><th class="n">Light planted</th><th class="n">Light germinated</th><th class="n">Light %</th><th class="n">Dark planted</th><th class="n">Dark germinated</th><th class="n">Dark %</th></tr></thead>
     <tbody id="ptb"></tbody>
   </table></div>
   <div id="empty" class="empty" hidden>No data yet. Results appear here as soon as periods submit.</div>
@@ -184,7 +191,7 @@ footer{border-top:1px solid var(--line);color:var(--soft);font-size:14px}
   <h2>Chi-square analysis</h2>
   <div id="verdictBox" class="panel" style="margin-bottom:24px"></div>
   <div class="scroll"><table class="stack" id="ctbl">
-    <thead><tr><th>Period</th><th class="n">Light total</th><th class="n">Dark total</th><th class="n">χ²</th><th class="n">p-value</th><th>Result</th></tr></thead>
+    <thead><tr><th>Period</th><th class="n">Light %</th><th class="n">Dark %</th><th class="n">χ²</th><th class="n">p-value</th><th>Result</th></tr></thead>
     <tbody id="ctb"></tbody>
   </table></div>
   <p class="msg" style="margin-top:12px">p &lt; 0.05: significant difference between light and dark. p ≥ 0.05: no significant difference.</p>
@@ -193,7 +200,7 @@ footer{border-top:1px solid var(--line);color:var(--soft);font-size:14px}
 <section class="band" id="entries" style="background:var(--panel)"><div class="in">
   <h2>Submitted data</h2>
   <div class="scroll"><table class="stack" id="tbl">
-    <thead><tr><th>Period</th><th>Condition</th><th class="n">Germinated</th><th>Submitted</th><th></th></tr></thead>
+    <thead><tr><th>Period</th><th>Condition</th><th class="n">Planted</th><th class="n">Germinated</th><th class="n">% germinated</th><th>Submitted</th><th></th></tr></thead>
     <tbody id="tb"></tbody>
   </table></div>
   <div id="empty2" class="empty" hidden>Nothing submitted yet.</div>
@@ -220,35 +227,43 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 let rows = [], db = null, me = null, ready = false;
 
 const erfc = x => { const t = 1/(1+0.5*Math.abs(x)); const r = t*Math.exp(-(x*x)-1.26551223+t*(1.00002368+t*(0.37409196+t*(0.09678418+t*(-0.18628806+t*(0.27886807+t*(-1.13520398+t*(1.48851587+t*(-0.82215223+t*0.17087277))))))))); return x>=0 ? r : 2-r; };
-// goodness of fit: light vs dark totals, expected equal, df = 1
-const chi = (a,b) => { const e=(a+b)/2; if(!e) return null; const x=((a-e)**2+(b-e)**2)/e; return {x, p: erfc(Math.sqrt(x/2))}; };
+// chi-square test of independence: light/dark x germinated/not germinated, df = 1
+const chi = t => {
+  const O = [[t.lg, t.lp-t.lg],[t.dg, t.dp-t.dg]];
+  const R = [t.lp, t.dp], C = [t.lg+t.dg, (t.lp-t.lg)+(t.dp-t.dg)], N = t.lp+t.dp;
+  if(!R[0] || !R[1] || !C[0] || !C[1]) return null;
+  let x = 0; for(let i=0;i<2;i++) for(let j=0;j<2;j++){ const e=R[i]*C[j]/N; x += (O[i][j]-e)**2/e; }
+  return {x, p: erfc(Math.sqrt(x/2))};
+};
 const pTxt = p => p < 0.0001 ? '< 0.0001' : p.toFixed(4);
-const avg = (s,n) => n ? (s/n).toFixed(1) : '–';
+const pct = (g,n) => n ? (g/n*100).toFixed(1)+'%' : '–';
+const valid = r => +r.planted > 0;
 
-function sums(list){ const t={l:0,ln:0,d:0,dn:0}; list.forEach(r=>{ const g=+r.germ||0; if(r.cond==='dark'){t.d+=g;t.dn++}else{t.l+=g;t.ln++} }); return t; }
+function sums(list){ const t={lp:0,lg:0,ln:0,dp:0,dg:0,dn:0}; list.filter(valid).forEach(r=>{ const g=+r.germ||0, n=+r.planted; if(r.cond==='dark'){t.dp+=n;t.dg+=g;t.dn++}else{t.lp+=n;t.lg+=g;t.ln++} }); return t; }
 
 function render(){
   const all = sums(rows);
-  $('big').innerHTML = `<div class="l">Light average<strong>${avg(all.l,all.ln)}</strong>seeds germinated · ${all.ln} ${all.ln===1?'entry':'entries'}</div>`+
-    `<div class="d">Dark average<strong>${avg(all.d,all.dn)}</strong>seeds germinated · ${all.dn} ${all.dn===1?'entry':'entries'}</div>`+
-    `<div class="o">Overall class average<strong>${avg(all.l+all.d,all.ln+all.dn)}</strong>seeds germinated, all periods and conditions</div>`;
+  $('big').innerHTML = `<div class="l">Light: percent germinated<strong>${pct(all.lg,all.lp)}</strong>${all.lg} of ${all.lp} seeds · ${all.ln} ${all.ln===1?'dish':'dishes'}</div>`+
+    `<div class="d">Dark: percent germinated<strong>${pct(all.dg,all.dp)}</strong>${all.dg} of ${all.dp} seeds · ${all.dn} ${all.dn===1?'dish':'dishes'}</div>`+
+    `<div class="o">All seeds: percent germinated<strong>${pct(all.lg+all.dg,all.lp+all.dp)}</strong>${all.lg+all.dg} of ${all.lp+all.dp} seeds, all periods and conditions</div>`;
 
-  const periods = [...new Set(rows.map(r=>String(r.period||'')).filter(Boolean))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
-  const per = periods.map(p => ({p, ...sums(rows.filter(r=>String(r.period)===p))}));
-  $('ptb').innerHTML = per.map(t=>`<tr><td>Period ${esc(t.p)}</td><td class="n">${avg(t.l,t.ln)}</td><td class="n">${t.l}</td><td class="n">${avg(t.d,t.dn)}</td><td class="n">${t.d}</td></tr>`).join('');
-  $('empty').hidden = rows.length>0; $('ptbl').hidden = rows.length===0;
+  const used = rows.filter(valid);
+  const periods = [...new Set(used.map(r=>String(r.period||'')).filter(Boolean))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+  const per = periods.map(p => ({p, ...sums(used.filter(r=>String(r.period)===p))}));
+  $('ptb').innerHTML = per.map(t=>`<tr><td>Period ${esc(t.p)}</td><td class="n">${t.lp}</td><td class="n">${t.lg}</td><td class="n">${pct(t.lg,t.lp)}</td><td class="n">${t.dp}</td><td class="n">${t.dg}</td><td class="n">${pct(t.dg,t.dp)}</td></tr>`).join('');
+  $('empty').hidden = used.length>0; $('ptbl').hidden = used.length===0;
 
-  const res = c => c ? (c.p<0.05?'<span class="ok">Significant</span>':'Not significant') : '–';
-  $('ctb').innerHTML = per.map(t=>{ const c=chi(t.l,t.d); return `<tr><td>Period ${esc(t.p)}</td><td class="n">${t.l}</td><td class="n">${t.d}</td><td class="n">${c?c.x.toFixed(3):'–'}</td><td class="n">${c?pTxt(c.p):'–'}</td><td>${res(c)}</td></tr>`; }).join('');
-  $('ctbl').hidden = rows.length===0;
-  const c = chi(all.l, all.d);
-  $('verdictBox').innerHTML = c ? `<p class="tag">All periods combined: ${all.l} light seeds vs ${all.d} dark seeds</p><p class="verdict ${c.p<0.05?'yes':''}">χ² = ${c.x.toFixed(3)}, p = ${pTxt(c.p)}: ${c.p<0.05?'significant difference':'no significant difference'}</p>`
-    : '<p class="verdict">Waiting for data</p><p style="margin:0">The test runs as soon as seeds are reported.</p>';
+  const res = c => c ? (c.p<0.05?'<span class="ok">Significant</span>':'Not significant') : 'Needs light and dark data';
+  $('ctb').innerHTML = per.map(t=>{ const c=chi(t); return `<tr><td>Period ${esc(t.p)}</td><td class="n">${pct(t.lg,t.lp)}</td><td class="n">${pct(t.dg,t.dp)}</td><td class="n">${c?c.x.toFixed(3):'–'}</td><td class="n">${c?pTxt(c.p):'–'}</td><td>${res(c)}</td></tr>`; }).join('');
+  $('ctbl').hidden = used.length===0;
+  const c = chi(all);
+  $('verdictBox').innerHTML = c ? `<p class="tag">All periods combined: ${pct(all.lg,all.lp)} germinated in the light vs ${pct(all.dg,all.dp)} in the dark</p><p class="verdict ${c.p<0.05?'yes':''}">χ² = ${c.x.toFixed(3)}, p = ${pTxt(c.p)}: ${c.p<0.05?'significant difference':'no significant difference'}</p>`
+    : '<p class="verdict">Waiting for data</p><p style="margin:0">The test runs once there are Light and Dark results.</p>';
 
   const sorted = [...rows].sort((a,b)=>(b.ts||0)-(a.ts||0));
   $('tb').innerHTML = sorted.map(r => {
     const canDel = me && r.by === me;
-    return `<tr><td>Period ${esc(r.period)}</td><td><span class="pill ${r.cond==='dark'?'dark':'light'}">${r.cond==='dark'?'Dark':'Light'}</span></td><td class="n">${esc(r.germ)}</td><td>${r.ts?esc(new Date(r.ts).toLocaleString([], {month:'numeric',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'})):''}</td><td>${canDel?`<button type="button" class="ghost x" data-del="${esc(r.id)}">Delete</button>`:''}</td></tr>`;
+    return `<tr><td>Period ${esc(r.period)}</td><td><span class="pill ${r.cond==='dark'?'dark':'light'}">${r.cond==='dark'?'Dark':'Light'}</span></td><td class="n">${valid(r)?esc(r.planted):'–'}</td><td class="n">${esc(r.germ)}</td><td class="n">${valid(r)?pct(+r.germ,+r.planted):'–'}</td><td>${r.ts?esc(new Date(r.ts).toLocaleString([], {month:'numeric',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'})):''}</td><td>${canDel?`<button type="button" class="ghost x" data-del="${esc(r.id)}">Delete</button>`:''}</td></tr>`;
   }).join('');
   $('empty2').hidden = rows.length>0; $('tbl').hidden = rows.length===0;
 }
@@ -258,22 +273,30 @@ function setStatus(s, err){ $('status').textContent = s; $('status').className =
 $('f').addEventListener('submit', async e => {
   e.preventDefault();
   const m = $('fmsg'); m.className = 'msg err';
-  const period = $('period').value, lv = $('light').value.trim(), dv = $('dark').value.trim();
-  const ok = v => v==='' || (/^\d+$/.test(v) && +v<=1000);
+  const period = $('period').value;
+  const num = id => $(id).value.trim();
+  const isInt = v => /^\d+$/.test(v) && +v<=1000;
   if(!period){ m.textContent='Select your period.'; $('period').focus(); return; }
-  if(lv==='' && dv===''){ m.textContent='Enter seeds germinated for Light, Dark or both.'; $('light').focus(); return; }
-  if(!ok(lv) || !ok(dv)){ m.textContent='Use whole numbers of 0 or more.'; return; }
+  const list = [];
+  for(const [cond, name, pid, gid] of [['light','Light','lp','lg'],['dark','Dark','dp','dg']]){
+    const pv = num(pid), gv = num(gid);
+    if(pv==='' && gv==='') continue;
+    if(pv==='' || gv===''){ m.textContent=`Enter both seeds planted and seeds germinated for ${name}.`; $(pv===''?pid:gid).focus(); return; }
+    if(!isInt(pv) || !isInt(gv) || +pv<1){ m.textContent=`${name}: use whole numbers, with at least 1 seed planted.`; $(pid).focus(); return; }
+    if(+gv > +pv){ m.textContent=`${name}: seeds germinated can't be more than seeds planted.`; $(gid).focus(); return; }
+    list.push([cond, +pv, +gv]);
+  }
+  if(!list.length){ m.textContent='Enter seeds planted and germinated for Light, Dark or both.'; $('lp').focus(); return; }
   if(!db){ m.textContent='Class data is not connected yet. Refresh the page and try again.'; return; }
   $('submit').disabled = true; m.className='msg'; m.textContent = 'Saving…';
-  const ts = Date.now(), list = [];
-  if(lv!=='') list.push(['light', +lv]); if(dv!=='') list.push(['dark', +dv]);
+  const ts = Date.now();
   try{
-    for(const [cond, germ] of list){
+    for(const [cond, planted, germ] of list){
       const id = 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2,7);
-      await setDoc(doc(db,'entries',id), { period, cond, germ, ts, by: me });
+      await setDoc(doc(db,'entries',id), { period, cond, planted, germ, ts, by: me });
     }
     m.textContent = 'Saved for period ' + period + '.';
-    $('light').value=''; $('dark').value='';
+    ['lp','lg','dp','dg'].forEach(i => $(i).value='');
   }catch(err){ m.className='msg err'; m.textContent='Could not save. Check your internet connection and try again.'; }
   $('submit').disabled = false;
 });
@@ -286,7 +309,7 @@ $('tb').addEventListener('click', async e => {
 });
 
 $('copy').addEventListener('click', async () => {
-  const lines = ['Period,Condition,Germinated,Submitted'].concat([...rows].sort((a,b)=>(a.ts||0)-(b.ts||0)).map(r => [r.period, r.cond, r.germ, r.ts?'"'+new Date(r.ts).toLocaleString()+'"':''].join(',')));
+  const lines = ['Period,Condition,Planted,Germinated,Percent germinated,Submitted'].concat([...rows].sort((a,b)=>(a.ts||0)-(b.ts||0)).map(r => [r.period, r.cond, valid(r)?r.planted:'', r.germ, valid(r)?(r.germ/r.planted*100).toFixed(1):'', r.ts?'"'+new Date(r.ts).toLocaleString()+'"':''].join(',')));
   try{ await navigator.clipboard.writeText(lines.join('\n')); $('copy').textContent='Copied'; }catch(err){ $('copy').textContent='Copy failed'; }
   setTimeout(()=>{ $('copy').textContent='Copy as CSV'; }, 2000);
 });
