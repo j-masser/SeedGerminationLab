@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seed germination: light vs dark</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121316);--ink:light-dark(#17181c,#eceae4);--soft:light-dark(#5b5d66,#a9a8a2);--line:light-dark(#dedcd6,#2e3036);--panel:light-dark(#f4f3ef,#1b1c21);--sun:#ffd23f;--sunInk:#2a2000;--night:#191a33;--nightInk:#e9e8ff;--sprout:light-dark(#2b8a3e,#5fcf72);--accent:light-dark(#c2410c,#ff8a4c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Lexend,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;margin:0 0 .4em;font-weight:700}
+h1{font-size:clamp(32px,5.4vw,52px)}
+h2{font-size:clamp(26px,3.6vw,38px)}
+h3{font-size:19px}
+p{max-width:68ch;margin:0 0 1em}
+a{color:inherit}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(5vw,16px)}
+nav .in{display:flex;gap:6px 18px;align-items:center;flex-wrap:wrap}
+nav b{margin-right:auto;font-size:17px}
+nav a{text-decoration:none;color:var(--soft);padding:8px 2px;font-size:15px}
+nav a:hover{color:var(--ink)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:0}
+.hero .half{padding:clamp(28px,5vw,64px) max(5vw,16px)}
+.hero .lt{background:var(--sun);color:var(--sunInk)}
+.hero .dk{background:var(--night);color:var(--nightInk)}
+.hero svg{width:100%;height:auto;display:block;max-height:300px}
+.hero .lede{grid-column:1/-1;background:var(--bg);padding:clamp(24px,4vw,48px) max(5vw,16px) 0}
+.lede .in{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px 48px;align-items:end}
+.tag{font-size:15px;font-weight:600;margin:0 0 6px}
+.q{font-size:clamp(18px,2vw,21px)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px 40px}
+ol.steps{margin:0;padding:0;list-style:none;counter-reset:s;display:grid;gap:14px}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:start}
+ol.steps li::before{content:counter(s);width:36px;height:36px;border-radius:50%;background:var(--sprout);color:#fff;display:grid;place-items:center;font-weight:700}
+:root[data-theme=dark] ol.steps li::before{color:#0c1a0f}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) ol.steps li::before{color:#0c1a0f}}
+.panel{background:var(--panel);border-radius:14px;padding:clamp(18px,3vw,32px)}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:16px}
+label{display:grid;gap:6px;font-size:15px;font-weight:600}
+input,select,textarea{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
+textarea{min-height:44px;resize:vertical}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+fieldset{border:0;padding:0;margin:0;display:grid;gap:6px}
+legend{font-size:15px;font-weight:600;margin-bottom:6px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg input{position:absolute;opacity:0;width:1px;height:1px}
+.seg span{display:grid;place-items:center;min-height:44px;border-radius:10px;border:1.5px solid var(--line);cursor:pointer;font-weight:600}
+.seg input:checked+span.l{background:var(--sun);color:var(--sunInk);border-color:var(--sun)}
+.seg input:checked+span.d{background:var(--night);color:var(--nightInk);border-color:var(--night)}
+.seg input:focus-visible+span{outline:3px solid var(--accent);outline-offset:2px}
+.wide{grid-column:1/-1}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+button{font:inherit;font-weight:600;min-height:44px;padding:8px 20px;border-radius:10px;border:0;background:var(--ink);color:var(--bg);cursor:pointer}
+a.btn{display:inline-flex;align-items:center;font-weight:600;min-height:44px;padding:8px 20px;border-radius:10px;background:var(--ink);color:var(--bg);text-decoration:none}
+a.btn.ghost,button.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+button.x{min-height:36px;padding:4px 10px;font-size:14px}
+.msg{font-size:15px;color:var(--soft)}
+.msg.err{color:var(--accent)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--soft);font-size:14px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:600}
+.pill.light{background:var(--sun);color:var(--sunInk)}
+.pill.dark{background:var(--night);color:var(--nightInk)}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:20px}
+.big div{padding:20px;border-radius:14px}
+.big .l{background:var(--sun);color:var(--sunInk)}
+.big .d{background:var(--night);color:var(--nightInk)}
+.big strong{display:block;font-size:clamp(40px,6vw,60px);line-height:1}
+.bars{display:grid;gap:14px;margin-top:20px}
+.bar{display:grid;grid-template-columns:90px minmax(0,1fr) 70px;gap:12px;align-items:center}
+.track{height:34px;background:var(--panel);border-radius:8px;overflow:hidden}
+.fill{height:100%;border-radius:8px}
+.fill.light{background:var(--sun)}
+.fill.dark{background:var(--night)}
+:root[data-theme=dark] .fill.dark{background:#6d6bd6}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .fill.dark{background:#6d6bd6}}
+.verdict{font-size:clamp(20px,2.4vw,26px);font-weight:700;margin:0 0 .4em}
+.verdict.yes{color:var(--accent)}
+.math{font-variant-numeric:tabular-nums}
+.empty{padding:28px;text-align:center;color:var(--soft);border:1.5px dashed var(--line);border-radius:14px}
+details{margin-top:16px}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+footer{border-top:1px solid var(--line);color:var(--soft);font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:20px}
+.stats div{padding:20px;border-radius:14px}
+.stats .l{background:var(--sun);color:var(--sunInk)}
+.stats .d{background:var(--night);color:var(--nightInk)}
+.stats .o{background:var(--sprout);color:#fff}
+:root[data-theme=dark] .stats .o{color:#0c1a0f}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .stats .o{color:#0c1a0f}}
+.stats strong{display:block;font-size:clamp(40px,6vw,60px);line-height:1;margin:4px 0}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:16px}
+.pair label{padding:16px;border-radius:12px}
+.pair .l{background:var(--sun);color:var(--sunInk)}
+.pair .d{background:var(--night);color:var(--nightInk)}
+.pair input{border-color:transparent}
+.ok{color:var(--accent);font-weight:700}
+@media(max-width:860px){.lede .in{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.hero .half{padding:20px 12px}nav a{font-size:14px}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--soft)}.stack td:empty{display:none}.stack td.n{text-align:start}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<nav><div class="in"><b>Germination lab</b><a href="#enter">Enter data</a><a href="#stats">Class statistics</a><a href="#chi">Chi-square</a><a href="#entries">Submitted data</a></div></nav>
+
+<header class="hero">
+  <div class="half lt">
+    <svg viewBox="0 0 300 220" role="img" aria-label="A dish of seeds under a lamp, with several seeds sprouting">
+      <path d="M150 8v26" stroke="#2a2000" stroke-width="4"/>
+      <path d="M110 34h80l14 34H96z" fill="#2a2000"/>
+      <path d="M118 40h64l6 16h-76z" fill="#4a3a00"/>
+      <ellipse cx="150" cy="70" rx="22" ry="8" fill="#fff6c2"/>
+      <path d="M128 72L60 170h180L172 72z" fill="#fff6c2" opacity=".55"/>
+      <ellipse cx="150" cy="196" rx="120" ry="14" fill="#c99a00" opacity=".45"/>
+      <ellipse cx="150" cy="182" rx="112" ry="22" fill="#ffffff" opacity=".85"/>
+      <ellipse cx="150" cy="178" rx="100" ry="16" fill="#f1e2b0"/>
+      <g fill="#a0642b"><ellipse cx="96" cy="178" rx="7" ry="4.5"/><ellipse cx="128" cy="184" rx="7" ry="4.5"/><ellipse cx="160" cy="176" rx="7" ry="4.5"/><ellipse cx="192" cy="184" rx="7" ry="4.5"/><ellipse cx="216" cy="176" rx="7" ry="4.5"/><ellipse cx="112" cy="172" rx="6" ry="4"/></g>
+      <g stroke="#2b8a3e" stroke-width="3.5" fill="none" stroke-linecap="round"><path d="M96 176c0-14 4-22 2-34"/><path d="M128 182c2-16-2-26 2-40"/><path d="M160 174c0-12 4-18 2-28"/><path d="M192 182c-2-14 2-24 0-36"/></g>
+      <g fill="#3fae55"><path d="M98 142c-12-6-16-2-18 4 8 2 14 0 18-4zM98 142c10-8 16-6 18 0-8 3-14 3-18 0z"/><path d="M130 142c-12-6-16-2-18 4 8 2 14 0 18-4zM130 142c10-8 16-6 18 0-8 3-14 3-18 0z"/><path d="M162 146c-10-5-14-1-15 4 7 1 12 0 15-4zM162 146c8-7 14-5 15 0-7 3-12 3-15 0z"/><path d="M192 146c-12-6-16-2-18 4 8 2 14 0 18-4zM192 146c10-8 16-6 18 0-8 3-14 3-18 0z"/></g>
+    </svg>
+    <p class="tag">Light</p>
+  </div>
+  <div class="half dk">
+    <svg viewBox="0 0 300 220" role="img" aria-label="A dish of seeds inside a dark box, with fewer seeds sprouting">
+      <path d="M30 40h240v150H30z" fill="#0f1024"/>
+      <path d="M30 40h240l-20-20H50z" fill="#262850"/>
+      <path d="M270 40v150l14-12V28z" fill="#22244a"/>
+      <g fill="#e9e8ff" opacity=".7"><circle cx="70" cy="70" r="1.6"/><circle cx="220" cy="62" r="1.3"/><circle cx="180" cy="90" r="1.1"/><circle cx="96" cy="104" r="1.2"/></g>
+      <ellipse cx="150" cy="176" rx="104" ry="20" fill="#3a3c6a"/>
+      <ellipse cx="150" cy="172" rx="92" ry="14" fill="#2c2e57"/>
+      <g fill="#8a6a4a"><ellipse cx="100" cy="172" rx="7" ry="4.5"/><ellipse cx="130" cy="178" rx="7" ry="4.5"/><ellipse cx="160" cy="170" rx="7" ry="4.5"/><ellipse cx="190" cy="178" rx="7" ry="4.5"/><ellipse cx="212" cy="170" rx="7" ry="4.5"/><ellipse cx="116" cy="166" rx="6" ry="4"/></g>
+      <g stroke="#e6e0a8" stroke-width="3" fill="none" stroke-linecap="round"><path d="M130 176c2-18-4-30 4-52"/><path d="M190 176c-2-20 6-34-2-58"/></g>
+      <g fill="#e2d98a"><path d="M134 124c-6-3-9-1-10 2 4 1 8 0 10-2zM134 124c5-4 8-3 9 0-4 2-7 2-9 0z"/><path d="M188 118c-6-3-9-1-10 2 4 1 8 0 10-2zM188 118c5-4 8-3 9 0-4 2-7 2-9 0z"/></g>
+    </svg>
+    <p class="tag">Dark</p>
+  </div>
+  <div class="lede"><div class="in">
+    <div>
+      <h1>Does light change how many seeds germinate?</h1>
+      <p class="q">Enter how many seeds germinated in your Light and Dark dishes. Every period's results are pooled below.</p>
+    </div>
+    <div class="row"><a class="btn" href="#enter">Enter your data</a><a class="btn ghost" href="#stats">See class results</a></div>
+  </div></div>
+</header>
+
+<section class="band" id="enter"><div class="in">
+  <h2>Enter your data</h2>
+  <div class="panel">
+    <form id="f" novalidate>
+      <label class="wide">Period number<select id="period"><option value="">Select period</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select></label>
+      <div class="pair wide">
+        <label class="l">Light: seeds germinated<input id="light" type="number" inputmode="numeric" min="0" max="1000" step="1"></label>
+        <label class="d">Dark: seeds germinated<input id="dark" type="number" inputmode="numeric" min="0" max="1000" step="1"></label>
+      </div>
+      <div class="row wide"><button type="submit" id="submit">Submit data</button><span class="msg" id="fmsg" role="status"></span></div>
+    </form>
+  </div>
+</div></section>
+
+<section class="band" id="stats" style="background:var(--panel)"><div class="in">
+  <div class="row" style="justify-content:space-between;align-items:end;margin-bottom:16px">
+    <div><h2 style="margin:0">Class statistics</h2><p class="msg" id="status" style="margin:4px 0 0">Connecting to class data…</p></div>
+    <button type="button" class="ghost" id="copy">Copy as CSV</button>
+  </div>
+  <div class="stats" id="big"></div>
+  <div class="scroll" style="margin-top:24px"><table class="stack" id="ptbl">
+    <thead><tr><th>Period</th><th class="n">Light avg</th><th class="n">Light total</th><th class="n">Dark avg</th><th class="n">Dark total</th></tr></thead>
+    <tbody id="ptb"></tbody>
+  </table></div>
+  <div id="empty" class="empty" hidden>No data yet. Results appear here as soon as periods submit.</div>
+</div></section>
+
+<section class="band" id="chi"><div class="in">
+  <h2>Chi-square analysis</h2>
+  <div id="verdictBox" class="panel" style="margin-bottom:24px"></div>
+  <div class="scroll"><table class="stack" id="ctbl">
+    <thead><tr><th>Period</th><th class="n">Light total</th><th class="n">Dark total</th><th class="n">χ²</th><th class="n">p-value</th><th>Result</th></tr></thead>
+    <tbody id="ctb"></tbody>
+  </table></div>
+  <p class="msg" style="margin-top:12px">p &lt; 0.05: significant difference between light and dark. p ≥ 0.05: no significant difference.</p>
+</div></section>
+
+<section class="band" id="entries" style="background:var(--panel)"><div class="in">
+  <h2>Submitted data</h2>
+  <div class="scroll"><table class="stack" id="tbl">
+    <thead><tr><th>Period</th><th>Condition</th><th class="n">Germinated</th><th>Submitted</th><th></th></tr></thead>
+    <tbody id="tb"></tbody>
+  </table></div>
+  <div id="empty2" class="empty" hidden>Nothing submitted yet.</div>
+</div></section>
+
+<footer class="band"><div class="in">Seed germination lab: light vs dark. Data entered here is shared with everyone who can open this page.</div></footer>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyB0k0QOQfnhYemu-ffx8JMydRgfKUD0O78",
+  authDomain: "seed-germination-lab.firebaseapp.com",
+  projectId: "seed-germination-lab",
+  storageBucket: "seed-germination-lab.firebasestorage.app",
+  messagingSenderId: "205818287558",
+  appId: "1:205818287558:web:cc734ba2b499df08590ec7"
+};
+{
+const $ = i => document.getElementById(i);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let rows = [], db = null, me = null, ready = false;
+
+const erfc = x => { const t = 1/(1+0.5*Math.abs(x)); const r = t*Math.exp(-(x*x)-1.26551223+t*(1.00002368+t*(0.37409196+t*(0.09678418+t*(-0.18628806+t*(0.27886807+t*(-1.13520398+t*(1.48851587+t*(-0.82215223+t*0.17087277))))))))); return x>=0 ? r : 2-r; };
+// goodness of fit: light vs dark totals, expected equal, df = 1
+const chi = (a,b) => { const e=(a+b)/2; if(!e) return null; const x=((a-e)**2+(b-e)**2)/e; return {x, p: erfc(Math.sqrt(x/2))}; };
+const pTxt = p => p < 0.0001 ? '< 0.0001' : p.toFixed(4);
+const avg = (s,n) => n ? (s/n).toFixed(1) : '–';
+
+function sums(list){ const t={l:0,ln:0,d:0,dn:0}; list.forEach(r=>{ const g=+r.germ||0; if(r.cond==='dark'){t.d+=g;t.dn++}else{t.l+=g;t.ln++} }); return t; }
+
+function render(){
+  const all = sums(rows);
+  $('big').innerHTML = `<div class="l">Light average<strong>${avg(all.l,all.ln)}</strong>seeds germinated · ${all.ln} ${all.ln===1?'entry':'entries'}</div>`+
+    `<div class="d">Dark average<strong>${avg(all.d,all.dn)}</strong>seeds germinated · ${all.dn} ${all.dn===1?'entry':'entries'}</div>`+
+    `<div class="o">Overall class average<strong>${avg(all.l+all.d,all.ln+all.dn)}</strong>seeds germinated, all periods and conditions</div>`;
+
+  const periods = [...new Set(rows.map(r=>String(r.period||'')).filter(Boolean))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+  const per = periods.map(p => ({p, ...sums(rows.filter(r=>String(r.period)===p))}));
+  $('ptb').innerHTML = per.map(t=>`<tr><td>Period ${esc(t.p)}</td><td class="n">${avg(t.l,t.ln)}</td><td class="n">${t.l}</td><td class="n">${avg(t.d,t.dn)}</td><td class="n">${t.d}</td></tr>`).join('');
+  $('empty').hidden = rows.length>0; $('ptbl').hidden = rows.length===0;
+
+  const res = c => c ? (c.p<0.05?'<span class="ok">Significant</span>':'Not significant') : '–';
+  $('ctb').innerHTML = per.map(t=>{ const c=chi(t.l,t.d); return `<tr><td>Period ${esc(t.p)}</td><td class="n">${t.l}</td><td class="n">${t.d}</td><td class="n">${c?c.x.toFixed(3):'–'}</td><td class="n">${c?pTxt(c.p):'–'}</td><td>${res(c)}</td></tr>`; }).join('');
+  $('ctbl').hidden = rows.length===0;
+  const c = chi(all.l, all.d);
+  $('verdictBox').innerHTML = c ? `<p class="tag">All periods combined: ${all.l} light seeds vs ${all.d} dark seeds</p><p class="verdict ${c.p<0.05?'yes':''}">χ² = ${c.x.toFixed(3)}, p = ${pTxt(c.p)}: ${c.p<0.05?'significant difference':'no significant difference'}</p>`
+    : '<p class="verdict">Waiting for data</p><p style="margin:0">The test runs as soon as seeds are reported.</p>';
+
+  const sorted = [...rows].sort((a,b)=>(b.ts||0)-(a.ts||0));
+  $('tb').innerHTML = sorted.map(r => {
+    const canDel = me && r.by === me;
+    return `<tr><td>Period ${esc(r.period)}</td><td><span class="pill ${r.cond==='dark'?'dark':'light'}">${r.cond==='dark'?'Dark':'Light'}</span></td><td class="n">${esc(r.germ)}</td><td>${r.ts?esc(new Date(r.ts).toLocaleString([], {month:'numeric',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'})):''}</td><td>${canDel?`<button type="button" class="ghost x" data-del="${esc(r.id)}">Delete</button>`:''}</td></tr>`;
+  }).join('');
+  $('empty2').hidden = rows.length>0; $('tbl').hidden = rows.length===0;
+}
+
+function setStatus(s, err){ $('status').textContent = s; $('status').className = 'msg' + (err?' err':''); }
+
+$('f').addEventListener('submit', async e => {
+  e.preventDefault();
+  const m = $('fmsg'); m.className = 'msg err';
+  const period = $('period').value, lv = $('light').value.trim(), dv = $('dark').value.trim();
+  const ok = v => v==='' || (/^\d+$/.test(v) && +v<=1000);
+  if(!period){ m.textContent='Select your period.'; $('period').focus(); return; }
+  if(lv==='' && dv===''){ m.textContent='Enter seeds germinated for Light, Dark or both.'; $('light').focus(); return; }
+  if(!ok(lv) || !ok(dv)){ m.textContent='Use whole numbers of 0 or more.'; return; }
+  if(!db){ m.textContent='Class data is not connected yet. Refresh the page and try again.'; return; }
+  $('submit').disabled = true; m.className='msg'; m.textContent = 'Saving…';
+  const ts = Date.now(), list = [];
+  if(lv!=='') list.push(['light', +lv]); if(dv!=='') list.push(['dark', +dv]);
+  try{
+    for(const [cond, germ] of list){
+      const id = 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+      await setDoc(doc(db,'entries',id), { period, cond, germ, ts, by: me });
+    }
+    m.textContent = 'Saved for period ' + period + '.';
+    $('light').value=''; $('dark').value='';
+  }catch(err){ m.className='msg err'; m.textContent='Could not save. Check your internet connection and try again.'; }
+  $('submit').disabled = false;
+});
+
+$('tb').addEventListener('click', async e => {
+  const b = e.target.closest('[data-del]'); if(!b || !db) return;
+  if(b.dataset.armed !== '1'){ b.dataset.armed='1'; b.textContent='Confirm delete'; setTimeout(()=>{ if(b.isConnected){ b.dataset.armed=''; b.textContent='Delete'; } }, 4000); return; }
+  b.disabled = true;
+  try{ await deleteDoc(doc(db,'entries',b.dataset.del)); }catch(err){ setStatus('Could not delete that entry.', true); b.disabled=false; }
+});
+
+$('copy').addEventListener('click', async () => {
+  const lines = ['Period,Condition,Germinated,Submitted'].concat([...rows].sort((a,b)=>(a.ts||0)-(b.ts||0)).map(r => [r.period, r.cond, r.germ, r.ts?'"'+new Date(r.ts).toLocaleString()+'"':''].join(',')));
+  try{ await navigator.clipboard.writeText(lines.join('\n')); $('copy').textContent='Copied'; }catch(err){ $('copy').textContent='Copy failed'; }
+  setTimeout(()=>{ $('copy').textContent='Copy as CSV'; }, 2000);
+});
+
+render();
+
+const timer = setTimeout(()=>{ if(!ready) setStatus('Still connecting to class data. Check your internet connection.', true); }, 10000);
+try{
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  onAuthStateChanged(auth, u => {
+    if(!u || db) return;
+    me = u.uid;
+    db = getFirestore(app);
+    onSnapshot(collection(db,'entries'), snap => {
+      ready = true; clearTimeout(timer);
+      rows = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      const n = rows.length;
+      setStatus(n ? `${n} ${n===1?'entry':'entries'} · updates live` : 'No entries yet · updates live');
+      render();
+    }, err => { clearTimeout(timer); setStatus('Could not load class data.', true); });
+  });
+  signInAnonymously(auth).catch(() => { clearTimeout(timer); setStatus('Could not connect to class data. Is Anonymous sign-in turned on?', true); });
+}catch(e){ clearTimeout(timer); setStatus('Could not connect to class data. Check the Firebase settings in index.html.', true); }
+}
+</script>
+
+</body>
+</html>
